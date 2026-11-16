@@ -18,6 +18,9 @@ architecture Behavioral of tb_uart is
     signal tx_start  : std_logic := '0';
     signal tx_data   : std_logic_vector(7 downto 0) := (others => '0');
     signal tx_serial : std_logic;
+    signal rx_serial_tb   : std_logic := '1';
+    signal external_mode  : std_logic := '0';
+    signal external_serial : std_logic := '1';
     signal tx_busy   : std_logic;
     signal tx_done   : std_logic;
 
@@ -26,7 +29,7 @@ architecture Behavioral of tb_uart is
     signal rx_error  : std_logic;
 
 begin
-
+    rx_serial_tb <= tx_serial when external_mode = '0' else external_serial;
     -- Clock generation: 50 MHz
     clk <= not clk after CLK_PERIOD / 2;
 
@@ -55,7 +58,7 @@ begin
         port map (
             clk       => clk,
             rst       => rst,
-            rx_serial => tx_serial,
+            rx_serial => rx_serial_tb,
             rx_data   => rx_data,
             rx_done   => rx_done,
             rx_error  => rx_error
@@ -96,6 +99,52 @@ begin
 
         end procedure;
 
+
+    -- Independent UART receiver test
+    procedure send_external_byte(
+        constant value : in std_logic_vector(7 downto 0)
+    ) is
+    begin
+        wait until falling_edge(clk);
+        external_mode <= '1';
+        external_serial <= '1';
+        wait for BIT_PERIOD;
+
+        -- Start bit
+        external_serial <= '0';
+        wait for BIT_PERIOD;
+
+        -- Send eight data bits, LSB first
+        for i in 0 to 7 loop
+            external_serial <= value(i);
+            wait for BIT_PERIOD;
+        end loop;
+
+        -- Stop bit
+        external_serial <= '1';
+
+        wait until rx_done = '1' for BIT_PERIOD;
+
+        assert rx_done = '1'
+            report "ERROR: external UART RX timeout"
+            severity failure;
+
+        assert rx_data = value
+            report "ERROR: external UART RX mismatch"
+            severity failure;
+
+        assert rx_error = '0'
+            report "ERROR: external UART RX framing error"
+            severity failure;
+
+        report "PASS: external UART RX byte " &
+            integer'image(to_integer(unsigned(value)))
+            severity note;
+
+        wait for BIT_PERIOD;
+        external_mode <= '0';
+    end procedure;
+
     begin
 
         -- Reset
@@ -109,6 +158,8 @@ begin
         send_byte(x"A5");
         send_byte(x"3C");
         send_byte(x"FF");
+        -- Test RX using an independent external UART source
+        send_external_byte(x"A6");
 
         report "ALL UART TESTS PASSED"
             severity note;
