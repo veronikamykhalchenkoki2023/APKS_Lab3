@@ -1,4 +1,3 @@
-
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
@@ -30,10 +29,8 @@ architecture Behavioral of tb_uart is
 
 begin
     rx_serial_tb <= tx_serial when external_mode = '0' else external_serial;
-    -- Clock generation: 50 MHz
     clk <= not clk after CLK_PERIOD / 2;
 
-    -- UART transmitter
     TX: entity work.uart_tx
         generic map (
             CLOCK_FREQ => 50000000,
@@ -49,7 +46,6 @@ begin
             tx_done   => tx_done
         );
 
-    -- UART receiver
     RX: entity work.uart_rx
         generic map (
             CLOCK_FREQ => 50000000,
@@ -64,7 +60,6 @@ begin
             rx_error  => rx_error
         );
 
-    -- Test process
     TEST: process
 
         procedure send_byte(
@@ -79,7 +74,6 @@ begin
             wait until falling_edge(clk);
             tx_start <= '0';
 
-            -- Wait for received byte
             wait until rx_done = '1';
 
             assert rx_data = value
@@ -100,7 +94,6 @@ begin
         end procedure;
 
 
-    -- Independent UART receiver test
     procedure send_external_byte(
         constant value : in std_logic_vector(7 downto 0)
     ) is
@@ -110,17 +103,14 @@ begin
         external_serial <= '1';
         wait for BIT_PERIOD;
 
-        -- Start bit
         external_serial <= '0';
         wait for BIT_PERIOD;
 
-        -- Send eight data bits, LSB first
         for i in 0 to 7 loop
             external_serial <= value(i);
             wait for BIT_PERIOD;
         end loop;
 
-        -- Stop bit
         external_serial <= '1';
 
         wait until rx_done = '1' for BIT_PERIOD;
@@ -147,18 +137,15 @@ begin
 
     begin
 
-        -- Reset
         rst <= '1';
         wait for 100 ns;
         wait until falling_edge(clk);
         rst <= '0';
 
-        -- Send test bytes
         send_byte(x"55");
         send_byte(x"A5");
         send_byte(x"3C");
         send_byte(x"FF");
-        -- Test RX using an independent external UART source
         send_external_byte(x"A6");
 
         report "ALL UART TESTS PASSED"
@@ -168,7 +155,6 @@ begin
 
     end process;
 
-    -- Timeout protection
     WATCHDOG: process
     begin
         wait for 1 ms;

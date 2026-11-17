@@ -1,25 +1,19 @@
-
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
-
--- UART transmitter (TX)
--- Transmits 8-bit data using the UART 8N1 frame format:
--- 1 start bit, 8 data bits, no parity, 1 stop bit.
-
 entity uart_tx is
     generic (
-        CLOCK_FREQ : integer := 50000000; -- System clock frequency (50 MHz)
-        BAUD_RATE  : integer := 115200    -- UART transmission speed
+        CLOCK_FREQ : integer := 50000000; 
+        BAUD_RATE  : integer := 115200    
     );
     port (
-        clk       : in  std_logic; -- System clock
-        rst       : in  std_logic; -- Reset, active high
-        tx_start  : in  std_logic; -- Start transmission
-        tx_data   : in  std_logic_vector(7 downto 0); -- Input data byte
-        tx_serial : out std_logic; -- UART serial output
-        tx_busy   : out std_logic; -- Transmitter busy flag
-        tx_done   : out std_logic  -- Transmission completed
+        clk       : in  std_logic; 
+        rst       : in  std_logic; 
+        tx_start  : in  std_logic; 
+        tx_data   : in  std_logic_vector(7 downto 0); 
+        tx_serial : out std_logic; 
+        tx_busy   : out std_logic; 
+        tx_done   : out std_logic  
     );
 end uart_tx;
 
