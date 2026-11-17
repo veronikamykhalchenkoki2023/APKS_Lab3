@@ -1,0 +1,33 @@
+[*]
+[*] GTKWave Analyzer v3.3.90 (w)1999-2018 BSI
+[*] Mon Nov 16 11:41:51 2026
+[*]
+[dumpfile] "C:\Users\Admin\OneDrive\Робочий стіл\КІ\АПКС\лабораторні\lab 3\simulation\uart.vcd"
+[dumpfile_mtime] "Mon Nov 16 11:36:27 2026"
+[dumpfile_size] 1780338
+[savefile] "C:\Users\Admin\OneDrive\Робочий стіл\КІ\АПКС\лабораторні\lab 3\simulation\uart.gtkw"
+[timestart] 0
+[size] 1000 600
+[pos] -1 -1
+*-37.256763 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 211
+[signals_width] 150
+[sst_expanded] 1
+[sst_vpaned_height] 154
+@22
+tb_uart.rx_data[7:0]
+@28
+tb_uart.rx_done
+tb_uart.rx_error
+tb_uart.tx_busy
+@22
+tb_uart.tx_data[7:0]
+@28
+tb_uart.tx_serial
+tb_uart.tx_start
+tb_uart.clk
+tb_uart.external_mode
+tb_uart.external_serial
+tb_uart.rx_serial_tb
+[pattern_trace] 1
+[pattern_trace] 0
